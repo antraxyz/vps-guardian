@@ -1,0 +1,12 @@
+[Unit]
+Description=VPS Guardian - Coleta e verificacao de servicos
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/antrax/vps-guardian
+ExecStart=/usr/bin/python3 /home/antrax/vps-guardian/main.py collect
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

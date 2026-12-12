@@ -1,0 +1,11 @@
+[Unit]
+Description=VPS Guardian - Verificacao de backups a cada 1 hora
+
+[Timer]
+OnBootSec=6min
+OnUnitActiveSec=1h
+Persistent=true
+Unit=vps-guardian-backups.service
+
+[Install]
+WantedBy=timers.target

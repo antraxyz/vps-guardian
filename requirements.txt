@@ -1,0 +1,2 @@
+# VPS Guardian uses Python stdlib only by default.
+# Optional (better metrics, not required): psutil>=5.9

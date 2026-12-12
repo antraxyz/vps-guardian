@@ -1,0 +1,76 @@
+{
+  "project_name": "VPS Guardian",
+  "hostname": "guiverso.vps-kinghost.net",
+  "timezone": "America/Sao_Paulo",
+  "project_path": "/home/antrax/index",
+  "domain": "guiverso.org",
+  "domain_url": "https://guiverso.org",
+  "opencode": {
+    "enabled": true,
+    "server": "http://127.0.0.1:4096",
+    "command": ["opencode", "run", "--server", "http://127.0.0.1:4096", "--format", "json", "--auto", "--archived"],
+    "timeout_seconds": 120,
+    "cooldown_minutes": 30,
+    "max_calls_per_run": 1
+  },
+  "services": {
+    "apache2": {"type": "systemd", "required": true},
+    "mariadb": {"type": "systemd", "required": true, "aliases": ["mysql"]},
+    "redis-server": {"type": "systemd", "required": true},
+    "php8.6-fpm": {"type": "systemd", "required": true},
+    "supervisor": {"type": "systemd", "required": true},
+    "opencode": {"type": "systemd", "required": true},
+    "postgresql": {"type": "systemd", "required": false, "note": "optional; client installed but service may be absent"},
+    "horizon": {"type": "process", "required": true, "match": "artisan horizon", "artisan_status": true}
+  },
+  "supervisor": {
+    "enabled": true,
+    "use_sudo": true,
+    "programs": {
+      "horizon": {"required": true},
+      "laravel-pulse:laravel-pulse_00": {"required": false},
+      "laravel-pulse-work": {"required": false},
+      "laravel-reverb:laravel-reverb_00": {"required": false},
+      "nightwatch-agent": {"required": false, "note": "monitorado; pode estar intencionalmente parado"}
+    }
+  },
+  "paths": {
+    "data_dir": "data",
+    "state_file": "data/state/latest.json",
+    "incidents_file": "data/state/incidents.json",
+    "analysis_state_file": "data/state/analysis_state.json",
+    "history_dir": "data/history",
+    "reports_dir": "reports",
+    "logs_dir": "logs",
+    "log_file": "logs/guardian.log"
+  },
+  "history": {
+    "max_snapshots": 2000,
+    "max_age_days": 30
+  },
+  "laravel": {
+    "log_dir": "storage/logs",
+    "log_max_read_bytes": 200000,
+    "queue_failed_command": ["php", "artisan", "queue:failed", "--json"],
+    "horizon_status_command": ["php", "artisan", "horizon:status"],
+    "check_http": true
+  },
+  "redis": {
+    "cli": "redis-cli",
+    "queues": ["default", "movies", "notifications", "monitoramento", "sync"]
+  },
+  "backups": {
+    "search_paths": [
+      "/home/antrax/apps_python/backup/backups",
+      "/home/antrax/backups",
+      "/home/antrax/index/storage/app/backups",
+      "/var/backups"
+    ],
+    "max_age_hours": 48,
+    "min_size_bytes": 1024
+  },
+  "network": {
+    "check_hosts": ["127.0.0.1", "1.1.1.1"],
+    "check_ports": [80, 443, 3306, 6379, 4096]
+  }
+}

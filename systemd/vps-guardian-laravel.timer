@@ -1,0 +1,11 @@
+[Unit]
+Description=VPS Guardian - Auditoria Laravel a cada 30 minutos
+
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=30min
+Persistent=true
+Unit=vps-guardian-laravel.service
+
+[Install]
+WantedBy=timers.target

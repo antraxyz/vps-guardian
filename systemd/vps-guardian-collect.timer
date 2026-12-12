@@ -1,0 +1,11 @@
+[Unit]
+Description=VPS Guardian - Coleta basica a cada 10 minutos
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+Persistent=true
+Unit=vps-guardian-collect.service
+
+[Install]
+WantedBy=timers.target

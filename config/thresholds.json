@@ -1,0 +1,46 @@
+{
+  "cpu": {
+    "load1_warning": 2.0,
+    "load1_critical": 4.0,
+    "load5_warning": 1.5,
+    "load5_critical": 3.0
+  },
+  "memory": {
+    "ram_percent_warning": 85,
+    "ram_percent_critical": 95,
+    "swap_percent_warning": 50,
+    "swap_percent_critical": 80,
+    "available_mb_warning": 300,
+    "available_mb_critical": 120
+  },
+  "disk": {
+    "usage_percent_warning": 80,
+    "usage_percent_critical": 90,
+    "inode_percent_warning": 80,
+    "inode_percent_critical": 90,
+    "watch_paths": ["/", "/home"]
+  },
+  "services": {
+    "required_down_is_critical": true
+  },
+  "laravel": {
+    "error_count_warning": 5,
+    "error_count_critical": 30,
+    "failed_jobs_warning": 1,
+    "failed_jobs_critical": 20,
+    "log_size_mb_warning": 100,
+    "log_size_mb_critical": 500
+  },
+  "redis": {
+    "used_memory_mb_warning": 256,
+    "used_memory_mb_critical": 512,
+    "connected_clients_warning": 100,
+    "connected_clients_critical": 300,
+    "queue_backlog_warning": 100,
+    "queue_backlog_critical": 1000
+  },
+  "backups": {
+    "max_age_hours_warning": 24,
+    "max_age_hours_critical": 72
+  }
+}

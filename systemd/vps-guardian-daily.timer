@@ -1,0 +1,10 @@
+[Unit]
+Description=VPS Guardian - Relatorio diario
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+Persistent=true
+Unit=vps-guardian-daily.service
+
+[Install]
+WantedBy=timers.target
