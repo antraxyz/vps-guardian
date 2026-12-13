@@ -1,0 +1,174 @@
+{
+  "generated_at": "2026-12-13T01:26:47.326571+00:00",
+  "generated_at_local": "2026-12-12T22:26:47.340954-03:00",
+  "host": {
+    "hostname": "guiverso.vps-kinghost.net",
+    "platform": "Linux-6.1.0-58-amd64-x86_64-with-glibc2.36",
+    "python": "3.11.2"
+  },
+  "domain": "guiverso.org",
+  "summary": {
+    "services_down": [],
+    "ram_percent": 82.2,
+    "swap_percent": 100.0,
+    "worst_disk_percent": 51.98,
+    "horizon_ok": true,
+    "http_ok": true,
+    "redis_ok": true,
+    "backup_found": true
+  },
+  "alerts": {
+    "open": 2,
+    "new": 0,
+    "resolved": 0,
+    "critical": 1,
+    "warning": 1
+  },
+  "services": [
+    {
+      "name": "apache2",
+      "type": "systemd",
+      "active": true,
+      "status": "active",
+      "enabled": "enabled",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "mariadb",
+      "type": "systemd",
+      "active": true,
+      "status": "active",
+      "enabled": "enabled",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "redis-server",
+      "type": "systemd",
+      "active": true,
+      "status": "active",
+      "enabled": "enabled",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "php8.6-fpm",
+      "type": "systemd",
+      "active": true,
+      "status": "active",
+      "enabled": "enabled",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "supervisor",
+      "type": "systemd",
+      "active": true,
+      "status": "active",
+      "enabled": "enabled",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "opencode",
+      "type": "systemd",
+      "active": true,
+      "status": "active",
+      "enabled": "enabled",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "postgresql",
+      "type": "systemd",
+      "active": false,
+      "status": "optional_inactive",
+      "enabled": "disabled",
+      "ok": true,
+      "note": "optional service not active/installed",
+      "status_detail": "inactive",
+      "required": false
+    },
+    {
+      "name": "horizon",
+      "type": "process",
+      "active": true,
+      "status": "running",
+      "count": 3,
+      "samples": [
+        "1087 php /home/antrax/index/artisan horizon",
+        "1274 /usr/bin/php8.6 artisan horizon:supervisor guiversovps-kinghostnet-thNg:supervisor-1 redis --workers-name=default --balance=false --max-processes=1 --min-processes=1 --nice=0 --balance-cooldown=3",
+        "239231 /usr/bin/php8.6 artisan horizon:work redis --name=default --supervisor=guiversovps-kinghostnet-thNg:supervisor-1 --backoff=0 --max-time=3600 --max-jobs=0 --memory=128 --queue=default,movies,not"
+      ],
+      "ok": true,
+      "required": true
+    }
+  ],
+  "supervisor_programs": [
+    {
+      "name": "horizon",
+      "type": "supervisor",
+      "status": "running",
+      "active": true,
+      "required": true,
+      "ok": true,
+      "detail": "pid 1087, uptime 23:10:20"
+    },
+    {
+      "name": "laravel-pulse:laravel-pulse_00",
+      "type": "supervisor",
+      "status": "running",
+      "active": true,
+      "required": false,
+      "ok": true,
+      "detail": "pid 1088, uptime 23:10:20"
+    },
+    {
+      "name": "laravel-pulse-work",
+      "type": "supervisor",
+      "status": "running",
+      "active": true,
+      "required": false,
+      "ok": true,
+      "detail": "pid 1092, uptime 23:10:20"
+    },
+    {
+      "name": "laravel-reverb:laravel-reverb_00",
+      "type": "supervisor",
+      "status": "running",
+      "active": true,
+      "required": false,
+      "ok": true,
+      "detail": "pid 1094, uptime 23:10:20"
+    },
+    {
+      "name": "nightwatch-agent",
+      "type": "supervisor",
+      "status": "stopped",
+      "active": false,
+      "required": false,
+      "ok": true,
+      "detail": "Not started",
+      "note": "monitorado; pode estar intencionalmente parado"
+    }
+  ],
+  "open_incidents": [
+    {
+      "id": "c146c1d720ad38e5",
+      "severity": "CRITICAL",
+      "title": "Uso de swap crítico",
+      "recommendation": "Pressão de memória provável; reduzir carga ou ajustar serviços.",
+      "last_seen_at": "2026-12-13T01:36:56.086588+00:00",
+      "category": "memory"
+    },
+    {
+      "id": "4f49b6d1d9710abc",
+      "severity": "WARNING",
+      "title": "Erros recentes nos logs Laravel",
+      "recommendation": "Monitorar recorrência e investigar exceções.",
+      "last_seen_at": "2026-12-13T01:36:56.086664+00:00",
+      "category": "laravel"
+    }
+  ]
+}

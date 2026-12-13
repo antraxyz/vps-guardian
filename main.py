@@ -142,6 +142,35 @@ def cmd_last(args):
     return 0
 
 
+def cmd_dashboard(args):
+    config = load_config()
+    thresholds = load_thresholds()
+    ensure_dirs(config)
+    state_path = CBASE / config["paths"]["state_file"]
+    if not state_path.exists() or args.fresh:
+        snapshot = collect_all(config, thresholds)
+        save_snapshot(snapshot, config)
+    else:
+        snapshot = json.loads(state_path.read_text(encoding="utf-8"))
+    alert_result = evaluate(snapshot, thresholds, config)
+    out = {
+        "generated_at": snapshot.get("generated_at"),
+        "generated_at_local": snapshot.get("generated_at_local"),
+        "host": snapshot.get("host"),
+        "domain": config.get("domain"),
+        "summary": snapshot.get("summary"),
+        "alerts": alert_result.get("counts"),
+        "services": snapshot.get("services", {}).get("services", []),
+        "supervisor_programs": snapshot.get("services", {}).get("supervisor_programs", []),
+        "open_incidents": [{k: i.get(k) for k in ["id", "severity", "title", "recommendation", "last_seen_at", "category"]} for i in alert_result.get("open_incidents", [])],
+    }
+    docs = CBASE / "docs"
+    docs.mkdir(parents=True, exist_ok=True)
+    (docs / "status.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"dashboard": str(docs / "index.html"), "status_json": str(docs / "status.json")}, ensure_ascii=False))
+    return 0
+
+
 def cmd_doctor(args):
     config = load_config()
     thresholds = load_thresholds()
@@ -220,6 +249,10 @@ def build_parser():
     s = sub.add_parser("last", help="Mostra último relatório")
     s.add_argument("kind", choices=["infra", "incident", "daily"], default="daily", nargs="?")
     s.set_defaults(func=cmd_last)
+
+    s = sub.add_parser("dashboard", help="Gera docs/status.json para GitHub Pages")
+    s.add_argument("--fresh", action="store_true")
+    s.set_defaults(func=cmd_dashboard)
 
     s = sub.add_parser("doctor", help="Verifica dependências/configuração")
     s.set_defaults(func=cmd_doctor)

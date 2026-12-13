@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VPS Guardian</title>
+  <style>
+    :root { --bg:#0b1020; --card:#141a2e; --muted:#9aa4bf; --text:#eef2ff; --ok:#22c55e; --warn:#f59e0b; --crit:#ef4444; --line:#26304d; }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#0b1020,#10172a);color:var(--text)}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    h1{margin:0 0 6px;font-size:28px} .sub{color:var(--muted);margin-bottom:20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .label{color:var(--muted);font-size:13px} .value{font-size:28px;font-weight:700;margin-top:6px}
+    .ok{color:var(--ok)} .warn{color:var(--warn)} .crit{color:var(--crit)}
+    table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+    th{color:var(--muted);font-weight:600} .pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}
+    .p-ok{background:#16301f;color:#86efac}.p-warn{background:#3a2a0a;color:#fcd34d}.p-crit{background:#3a1212;color:#fca5a5}
+    .muted{color:var(--muted)} .footer{margin-top:20px;color:var(--muted);font-size:13px}
+    code{background:#0f172a;padding:2px 6px;border-radius:6px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🛡️ VPS Guardian</h1>
+    <div class="sub" id="meta">Carregando status...</div>
+
+    <div class="grid">
+      <div class="card"><div class="label">RAM</div><div class="value" id="ram">-</div></div>
+      <div class="card"><div class="label">Swap</div><div class="value" id="swap">-</div></div>
+      <div class="card"><div class="label">Disco (pior)</div><div class="value" id="disk">-</div></div>
+      <div class="card"><div class="label">Incidentes abertos</div><div class="value" id="incidents">-</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label">Saúde geral</div>
+        <div id="health" style="margin-top:10px;line-height:1.9"></div>
+      </div>
+      <div class="card">
+        <div class="label">Resumo</div>
+        <div id="summary" style="margin-top:10px;line-height:1.9"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="label" style="margin-bottom:10px">Serviços / Supervisor</div>
+      <div style="overflow:auto"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Status</th><th>Saúde</th></tr></thead><tbody id="services"></tbody></table></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="label" style="margin-bottom:10px">Incidentes abertos</div>
+      <div style="overflow:auto"><table><thead><tr><th>Severidade</th><th>Título</th><th>Recomendação</th></tr></thead><tbody id="incidentRows"></tbody></table></div>
+    </div>
+
+    <div class="footer">
+      Dashboard estático gerado pelo VPS Guardian. Dados em <code>status.json</code>.
+    </div>
+  </div>
+<script>
+async function main(){
+  const res = await fetch('status.json', {cache:'no-store'});
+  const d = await res.json();
+  const s = d.summary || {};
+  const pctClass = (v, w, c) => v==null?'':(v>=c?'crit':v>=w?'warn':'ok');
+  const fmtPct = v => v==null?'-':(Number(v).toFixed(1)+'%');
+  document.getElementById('meta').textContent = `Host: ${d.host?.hostname || '-'} | Atualizado: ${d.generated_at_local || d.generated_at || '-'} | Domínio: ${d.domain || '-'}`;
+  const ram = document.getElementById('ram'); ram.textContent = fmtPct(s.ram_percent); ram.className='value '+pctClass(s.ram_percent,85,95);
+  const swap = document.getElementById('swap'); swap.textContent = fmtPct(s.swap_percent); swap.className='value '+pctClass(s.swap_percent,50,80);
+  const disk = document.getElementById('disk'); disk.textContent = fmtPct(s.worst_disk_percent); disk.className='value '+pctClass(s.worst_disk_percent,80,90);
+  const inc = (d.alerts?.open ?? 0); const incEl=document.getElementById('incidents'); incEl.textContent=inc; incEl.className='value '+(inc==0?'ok':(d.alerts?.critical>0?'crit':'warn'));
+
+  const yn = (v)=> v ? '<span class="pill p-ok">OK</span>' : '<span class="pill p-crit">PROBLEMA</span>';
+  document.getElementById('health').innerHTML = `
+    <div>HTTP: ${yn(s.http_ok)}</div>
+    <div>Redis: ${yn(s.redis_ok)}</div>
+    <div>Horizon: ${yn(s.horizon_ok)}</div>
+    <div>Backup: ${yn(s.backup_found)}</div>`;
+  document.getElementById('summary').innerHTML = `
+    <div>Serviços com problema: <strong>${(s.services_down||[]).length? (s.services_down||[]).join(', ') : 'nenhum'}</strong></div>
+    <div>Críticos: <strong class="crit">${d.alerts?.critical ?? 0}</strong> | Warnings: <strong class="warn">${d.alerts?.warning ?? 0}</strong></div>
+    <div>Relatórios: <span class="muted">gerados no VPS Guardian</span></div>`;
+
+  const rows=[];
+  for(const svc of (d.services||[])) rows.push(`<tr><td>${svc.name}</td><td>${svc.type||''}</td><td>${svc.status||''}</td><td>${svc.ok?'<span class="pill p-ok">OK</span>':'<span class="pill p-crit">PROBLEMA</span>'}</td></tr>`);
+  for(const p of (d.supervisor_programs||[])) rows.push(`<tr><td>${p.name}</td><td>supervisor</td><td>${p.status||''}</td><td>${p.ok?'<span class="pill p-ok">OK</span>':'<span class="pill p-crit">PROBLEMA</span>'}</td></tr>`);
+  document.getElementById('services').innerHTML = rows.join('') || '<tr><td colspan="4" class="muted">Sem dados</td></tr>';
+
+  const ir = (d.open_incidents||[]).map(i=>{
+    const cls = i.severity==='CRITICAL'?'p-crit':(i.severity==='WARNING'?'p-warn':'p-ok');
+    return `<tr><td><span class="pill ${cls}">${i.severity}</span></td><td>${i.title||''}</td><td>${i.recommendation||''}</td></tr>`;
+  }).join('');
+  document.getElementById('incidentRows').innerHTML = ir || '<tr><td colspan="3" class="muted">Nenhum incidente aberto</td></tr>';
+}
+main().catch(e=>{document.getElementById('meta').textContent='Erro ao carregar status.json: '+e.message;});
+</script>
+</body>
+</html>
